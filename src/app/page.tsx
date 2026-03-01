@@ -21,14 +21,14 @@ function useDebouncedValue<T>(value: T, delayMs: number) {
 }
 
 export default function Home() {
-  const [q, setQ] = useState('');
-  const dq = useDebouncedValue(q, 350);
+  const [queryText, setQueryText] = useState('');
+  const debouncedQuery = useDebouncedValue(queryText, 350);
 
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSearch = useMemo(() => dq.trim().length >= 2, [dq]);
+  const canSearch = useMemo(() => debouncedQuery.trim().length >= 2, [debouncedQuery]);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,7 +43,7 @@ export default function Home() {
       setError(null);
 
       try {
-        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(dq)}`);
+        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(debouncedQuery)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!cancelled) setMovies((data?.results ?? []) as Movie[]);
@@ -58,7 +58,7 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, [dq, canSearch]);
+  }, [debouncedQuery, canSearch]);
 
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-6">
@@ -71,8 +71,8 @@ export default function Home() {
 
       <section className="space-y-3">
         <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
+          value={queryText}
+          onChange={(e) => setQueryText(e.target.value)}
           placeholder="映画タイトルで検索（2文字以上）"
           className="w-full rounded-md border p-3"
         />
@@ -94,22 +94,22 @@ export default function Home() {
         )}
 
         <ul className="grid grid-cols-1 gap-3">
-          {movies.map((m) => (
-            <li key={m.id}>
+          {movies.map((movie) => (
+            <li key={movie.id}>
               <Link
-                href={`/movies/${m.id}`}
+                href={`/movies/${movie.id}`}
                 className="block rounded-lg border p-4 hover:bg-gray-50 transition"
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-semibold">{m.title}</h3>
+                  <h3 className="font-semibold">{movie.title}</h3>
                   <div className="text-xs text-gray-500 flex gap-2">
-                    <span>{m.release_date?.slice(0, 4) ?? '----'}</span>
-                    <span>★{(m.vote_average ?? 0).toFixed(1)}</span>
+                    <span>{movie.release_date?.slice(0, 4) ?? '----'}</span>
+                    <span>★{(movie.vote_average ?? 0).toFixed(1)}</span>
                   </div>
                 </div>
 
-                {m.overview && (
-                  <p className="mt-2 text-sm text-gray-700 line-clamp-3">{m.overview}</p>
+                {movie.overview && (
+                  <p className="mt-2 text-sm text-gray-700 line-clamp-3">{movie.overview}</p>
                 )}
               </Link>
             </li>

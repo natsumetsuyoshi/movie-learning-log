@@ -1,7 +1,7 @@
 import { getMovie } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 
-export default async function MoviePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MovieDetailPage({ params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const movie = await getMovie(id);

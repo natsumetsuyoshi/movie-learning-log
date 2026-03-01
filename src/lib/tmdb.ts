@@ -5,9 +5,9 @@ type TmdbFetchOptions = {
 
 function buildUrl(baseUrl: string, { path, query }: TmdbFetchOptions) {
   const url = new URL(`${baseUrl}${path}`);
-  for (const [k, v] of Object.entries(query ?? {})) {
-    if (v === undefined) continue;
-    url.searchParams.set(k, String(v));
+  for (const [paramKey, paramValue] of Object.entries(query ?? {})) {
+    if (paramValue === undefined) continue;
+    url.searchParams.set(paramKey, String(paramValue));
   }
   return url;
 }
@@ -48,14 +48,14 @@ export type MovieSummary = {
   poster_path?: string | null;
 };
 
-export async function searchMovies(q: string) {
-  const query = q.trim();
-  if (query.length < 2) return { results: [] as MovieSummary[] };
+export async function searchMovies(queryText: string) {
+  const normalizedQuery = queryText.trim();
+  if (normalizedQuery.length < 2) return { results: [] as MovieSummary[] };
 
   return tmdbFetch<{ results: MovieSummary[] }>({
     path: '/search/movie',
     query: {
-      query,
+      query: normalizedQuery,
       language: 'ja-JP',
       include_adult: false,
       page: 1,
