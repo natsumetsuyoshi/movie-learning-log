@@ -1,7 +1,8 @@
 import { getMovie } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
+import LogForm from './LogForm';
 
-export default async function MoviePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MovieDetailPage({ params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const movie = await getMovie(id);
@@ -15,6 +16,7 @@ export default async function MoviePage({ params }: { params: Promise<{ id: stri
           <span>{movie.runtime}分</span>
         </div>
         <p className="text-gray-700">{movie.overview}</p>
+        <LogForm movieId={movie.id} movieTitle={movie.title} />
       </main>
     );
   } catch {

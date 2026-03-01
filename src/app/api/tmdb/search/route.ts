@@ -3,10 +3,10 @@ import { searchMovies } from '@/lib/tmdb';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const q = searchParams.get('q') ?? '';
+  const queryText = searchParams.get('q') ?? '';
 
   try {
-    const data = await searchMovies(q);
+    const data = await searchMovies(queryText);
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.json(
