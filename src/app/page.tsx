@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 
 type Movie = {
   id: number;
@@ -20,7 +21,7 @@ function useDebouncedValue<T>(value: T, delayMs: number) {
 }
 
 export default function Home() {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState('');
   const dq = useDebouncedValue(q, 350);
 
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -47,8 +48,7 @@ export default function Home() {
         const data = await res.json();
         if (!cancelled) setMovies((data?.results ?? []) as Movie[]);
       } catch (e) {
-        if (!cancelled)
-          setError(e instanceof Error ? e.message : "Unknown error");
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Unknown error');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -79,9 +79,7 @@ export default function Home() {
 
         <div className="text-sm">
           {loading && <span>検索中…</span>}
-          {!loading && error && (
-            <span className="text-red-600">エラー: {error}</span>
-          )}
+          {!loading && error && <span className="text-red-600">エラー: {error}</span>}
           {!loading && !error && !canSearch && (
             <span className="text-gray-500">2文字以上で検索します</span>
           )}
@@ -97,19 +95,23 @@ export default function Home() {
 
         <ul className="grid grid-cols-1 gap-3">
           {movies.map((m) => (
-            <li key={m.id} className="rounded-lg border p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-semibold">{m.title}</h3>
-                <div className="text-xs text-gray-500 flex gap-2">
-                  <span>{m.release_date?.slice(0, 4) ?? "----"}</span>
-                  <span>★{(m.vote_average ?? 0).toFixed(1)}</span>
+            <li key={m.id}>
+              <Link
+                href={`/movies/${m.id}`}
+                className="block rounded-lg border p-4 hover:bg-gray-50 transition"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="font-semibold">{m.title}</h3>
+                  <div className="text-xs text-gray-500 flex gap-2">
+                    <span>{m.release_date?.slice(0, 4) ?? '----'}</span>
+                    <span>★{(m.vote_average ?? 0).toFixed(1)}</span>
+                  </div>
                 </div>
-              </div>
-              {m.overview && (
-                <p className="mt-2 text-sm text-gray-700 line-clamp-3">
-                  {m.overview}
-                </p>
-              )}
+
+                {m.overview && (
+                  <p className="mt-2 text-sm text-gray-700 line-clamp-3">{m.overview}</p>
+                )}
+              </Link>
             </li>
           ))}
         </ul>
