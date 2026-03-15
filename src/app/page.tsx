@@ -2,29 +2,24 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-
-type Movie = {
-  id: number;
-  title: string;
-  release_date?: string;
-  overview?: string;
-  vote_average?: number;
-};
-
-function useDebouncedValue<T>(value: T, delayMs: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(t);
-  }, [value, delayMs]);
-  return debounced;
-}
+import { useDebouncedValue } from '@/lib/hooks';
+import { type MovieSummary } from '@/lib/tmdb';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import CircularProgress from '@mui/material/CircularProgress';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import CardContent from '@mui/material/CardContent';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
 
 export default function Home() {
   const [queryText, setQueryText] = useState('');
   const debouncedQuery = useDebouncedValue(queryText, 350);
 
-  const [movies, setMovies] = useState<Movie[]>([]);
+  const [movies, setMovies] = useState<MovieSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +41,7 @@ export default function Home() {
         const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(debouncedQuery)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (!cancelled) setMovies((data?.results ?? []) as Movie[]);
+        if (!cancelled) setMovies((data?.results ?? []) as MovieSummary[]);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Unknown error');
       } finally {
@@ -61,61 +56,86 @@ export default function Home() {
   }, [debouncedQuery, canSearch]);
 
   return (
-    <main className="mx-auto max-w-3xl p-6 space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold">Movie Learning Log</h1>
-        <p className="text-sm text-gray-600">
-          TMDBで映画を検索して、学びログにつなげる（まずは検索UI）。
-        </p>
-      </header>
+    <Container maxWidth="md" sx={{ py: 6 }}>
+      <Stack spacing={4}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+          <Box>
+            <Typography variant="h5" fontWeight="bold" gutterBottom>
+              Movie Learning Log
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              TMDBで映画を検索して、学びログにつなげる（まずは検索UI）。
+            </Typography>
+          </Box>
+          <Button component={Link} href="/recommend" variant="outlined" size="small" sx={{ flexShrink: 0, mt: 0.5 }}>
+            気分でおすすめ
+          </Button>
+        </Box>
 
-      <section className="space-y-3">
-        <input
-          value={queryText}
-          onChange={(e) => setQueryText(e.target.value)}
-          placeholder="映画タイトルで検索（2文字以上）"
-          className="w-full rounded-md border p-3"
-        />
+        <Stack spacing={1}>
+          <TextField
+            fullWidth
+            value={queryText}
+            onChange={(e) => setQueryText(e.target.value)}
+            placeholder="映画タイトルで検索（2文字以上）"
+            size="small"
+          />
+          <Box sx={{ minHeight: 20 }}>
+            {loading && <CircularProgress size={16} />}
+            {!loading && error && (
+              <Typography variant="caption" color="error">
+                エラー: {error}
+              </Typography>
+            )}
+            {!loading && !error && !canSearch && (
+              <Typography variant="caption" color="text.secondary">
+                2文字以上で検索します
+              </Typography>
+            )}
+          </Box>
+        </Stack>
 
-        <div className="text-sm">
-          {loading && <span>検索中…</span>}
-          {!loading && error && <span className="text-red-600">エラー: {error}</span>}
-          {!loading && !error && !canSearch && (
-            <span className="text-gray-500">2文字以上で検索します</span>
+        <Stack spacing={2}>
+          <Typography variant="h6" fontWeight="semibold">
+            結果
+          </Typography>
+
+          {!loading && canSearch && !error && movies.length === 0 && (
+            <Typography variant="body2" color="text.secondary">
+              該当なし
+            </Typography>
           )}
-        </div>
-      </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">結果</h2>
-
-        {!loading && canSearch && !error && movies.length === 0 && (
-          <p className="text-gray-500">該当なし</p>
-        )}
-
-        <ul className="grid grid-cols-1 gap-3">
           {movies.map((movie) => (
-            <li key={movie.id}>
-              <Link
-                href={`/movies/${movie.id}`}
-                className="block rounded-lg border p-4 hover:bg-gray-50 transition"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-semibold">{movie.title}</h3>
-                  <div className="text-xs text-gray-500 flex gap-2">
-                    <span>{movie.release_date?.slice(0, 4) ?? '----'}</span>
-                    <span>★{(movie.vote_average ?? 0).toFixed(1)}</span>
-                  </div>
-                </div>
-
-                {movie.overview && (
-                  <p className="mt-2 text-sm text-gray-700 line-clamp-3">{movie.overview}</p>
-                )}
-              </Link>
-            </li>
+            <Card key={movie.id} variant="outlined">
+              <CardActionArea component={Link} href={`/movies/${movie.id}`}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}>
+                    <Typography fontWeight="bold">{movie.title}</Typography>
+                    <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        {movie.release_date?.slice(0, 4) ?? '----'}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        ★{(movie.vote_average ?? 0).toFixed(1)}
+                      </Typography>
+                    </Box>
+                  </Box>
+                  {movie.overview && (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mt: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                    >
+                      {movie.overview}
+                    </Typography>
+                  )}
+                </CardContent>
+              </CardActionArea>
+            </Card>
           ))}
-        </ul>
-      </section>
-    </main>
+        </Stack>
+      </Stack>
+    </Container>
   );
 }

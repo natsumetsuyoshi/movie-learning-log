@@ -1,6 +1,11 @@
 import { getMovie } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 import LogForm from './LogForm';
+import BackButton from './BackButton';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
 
 export default async function MovieDetailPage({ params }: { params: Promise<{ id: string }> }) {
   try {
@@ -8,16 +13,29 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ id
     const movie = await getMovie(id);
 
     return (
-      <main className="mx-auto max-w-3xl p-6 space-y-4">
-        <h1 className="text-2xl font-bold">{movie.title}</h1>
-        <div className="text-sm text-gray-500 flex gap-3">
-          <span>{movie.release_date?.slice(0, 4)}</span>
-          <span>★{movie.vote_average?.toFixed(1)}</span>
-          <span>{movie.runtime}分</span>
-        </div>
-        <p className="text-gray-700">{movie.overview}</p>
-        <LogForm movieId={movie.id} movieTitle={movie.title} />
-      </main>
+      <Container maxWidth="md" sx={{ py: 6 }}>
+        <Stack spacing={3}>
+          <BackButton />
+          <Typography variant="h5" fontWeight="bold">
+            {movie.title}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              {movie.release_date?.slice(0, 4)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ★{movie.vote_average?.toFixed(1)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {movie.runtime}分
+            </Typography>
+          </Box>
+          <Typography variant="body1" color="text.secondary">
+            {movie.overview}
+          </Typography>
+          <LogForm movieId={movie.id} movieTitle={movie.title} />
+        </Stack>
+      </Container>
     );
   } catch {
     notFound();

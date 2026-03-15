@@ -3,6 +3,12 @@
 import { useState } from 'react';
 import { MOOD_LABEL, type Mood } from '@/lib/recommend';
 import Button from '@mui/material/Button';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Container from '@mui/material/Container';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 
 type RecItem = {
@@ -40,78 +46,106 @@ export default function RecommendPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-6 space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">気分で映画をおすすめ</h1>
-        <p className="text-sm text-gray-600">
-          TMDBのデータをルールベースで並べ替えて推薦（理由 + 概要）。
-        </p>
-      </header>
-
-      <section className="flex flex-wrap gap-2 items-center">
-        {(Object.keys(MOOD_LABEL) as Mood[]).map((key) => (
-          <Button
-            key={key}
-            onClick={() => setMood(key)}
-            variant="outlined"
-            aria-pressed={mood === key}
-            sx={{
-              borderRadius: '9999px',
-              borderColor: mood === key ? '#2563eb' : '#d1d5db',
-              color: mood === key ? '#ffffff' : '#111827',
-              backgroundColor: mood === key ? '#2563eb' : '#ffffff',
-              px: 1.5,
-              py: 1,
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              lineHeight: 1.25,
-              minWidth: 'auto',
-              textTransform: 'none',
-              transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
-              '&:hover': {
-                borderColor: '#2563eb',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-              },
-            }}
-          >
-            {MOOD_LABEL[key]}
+    <Container maxWidth="md" sx={{ py: 6 }}>
+      <Stack spacing={4}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+          <Box>
+            <Typography variant="h5" fontWeight="bold" gutterBottom>
+              気分で映画をおすすめ
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              TMDBのデータをルールベースで並べ替えて推薦（理由 + 概要）。
+            </Typography>
+          </Box>
+          <Button component={Link} href="/" variant="outlined" size="small" sx={{ flexShrink: 0, mt: 0.5 }}>
+            検索に戻る
           </Button>
-        ))}
+        </Box>
 
-        <button
-          onClick={run}
-          className="ml-auto rounded-md bg-black text-white px-4 py-2"
-          disabled={loading}
-        >
-          {loading ? '生成中…' : 'おすすめを見る'}
-        </button>
-      </section>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+          {(Object.keys(MOOD_LABEL) as Mood[]).map((key) => (
+            <Button
+              key={key}
+              onClick={() => setMood(key)}
+              variant="outlined"
+              aria-pressed={mood === key}
+              sx={{
+                borderRadius: '9999px',
+                borderColor: mood === key ? '#2563eb' : '#d1d5db',
+                color: mood === key ? '#ffffff' : '#111827',
+                backgroundColor: mood === key ? '#2563eb' : '#ffffff',
+                px: 1.5,
+                py: 1,
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                lineHeight: 1.25,
+                minWidth: 'auto',
+                textTransform: 'none',
+                transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
+                '&:hover': {
+                  borderColor: '#2563eb',
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                },
+              }}
+            >
+              {MOOD_LABEL[key]}
+            </Button>
+          ))}
 
-      {error && <p className="text-sm text-red-600">エラー: {error}</p>}
+          <Button
+            variant="contained"
+            onClick={run}
+            disabled={loading}
+            sx={{ ml: 'auto' }}
+          >
+            {loading ? '生成中…' : 'おすすめを見る'}
+          </Button>
+        </Box>
 
-      <section className="space-y-3">
-        {items.map((x) => (
-          <div key={x.id} className="rounded-lg border p-4 space-y-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <Link href={`/movies/${x.id}`} className="font-semibold hover:underline">
-                {x.title}
-              </Link>
-              <div className="text-xs text-gray-500 flex gap-2">
-                <span>{x.year}</span>
-                <span>★{x.rating.toFixed(1)}</span>
-              </div>
-            </div>
+        {error && (
+          <Typography variant="body2" color="error">
+            エラー: {error}
+          </Typography>
+        )}
 
-            <p className="text-sm">
-              <span className="font-semibold">理由：</span>
-              {x.reason}
-            </p>
+        <Stack spacing={2}>
+          {items.map((x) => (
+            <Card key={x.id} variant="outlined">
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}>
+                  <Typography
+                    fontWeight="bold"
+                    component={Link}
+                    href={`/movies/${x.id}`}
+                    sx={{ textDecoration: 'none', color: 'inherit', '&:hover': { textDecoration: 'underline' } }}
+                  >
+                    {x.title}
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+                    <Typography variant="caption" color="text.secondary">{x.year}</Typography>
+                    <Typography variant="caption" color="text.secondary">★{x.rating.toFixed(1)}</Typography>
+                  </Box>
+                </Box>
 
-            {x.overview && <p className="text-sm text-gray-700 line-clamp-4">{x.overview}</p>}
-          </div>
-        ))}
-      </section>
-    </main>
+                <Typography variant="body2" sx={{ mt: 1 }}>
+                  <strong>理由：</strong>{x.reason}
+                </Typography>
+
+                {x.overview && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 1, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                  >
+                    {x.overview}
+                  </Typography>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </Stack>
+      </Stack>
+    </Container>
   );
 }

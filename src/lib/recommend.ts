@@ -36,22 +36,6 @@ const moodRules: Record<
   },
 };
 
-function scoreMovie(m: DiscoverMovie, mood: Mood) {
-  // ルールベースの基本スコア（シンプルでOK）
-  const voteAvg = m.vote_average ?? 0;
-  const voteCount = m.vote_count ?? 0;
-  const popularity = m.popularity ?? 0;
-
-  // 評価と信頼性（投票数）を優先、人気も少し加点
-  const base = voteAvg * 10 + Math.log10(voteCount + 1) * 8 + Math.log10(popularity + 1) * 6;
-
-  // ジャンル一致の加点/減点
-  // ※ genre_idsはdiscover結果に付く想定
-  const g = new Set<number>(m.genre_ids ?? []);
-  return (ids: number[], weight: number) => ids.filter((id) => g.has(id)).length * weight;
-
-  // ↑この関数は後で使うので一旦返しにせず、下で使う
-}
 
 function buildReason(mood: Mood, m: DiscoverMovie, tagline: string) {
   const year = m.release_date?.slice(0, 4);
