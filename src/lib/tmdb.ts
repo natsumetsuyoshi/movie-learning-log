@@ -38,7 +38,7 @@ async function tmdbFetch<T>({ path, query }: TmdbFetchOptions): Promise<T> {
 }
 
 // --- 公開API ---
-
+// 検索API
 export type MovieSummary = {
   id: number;
   title: string;
@@ -63,6 +63,7 @@ export async function searchMovies(queryText: string) {
   });
 }
 
+// 詳細API
 export type MovieDetail = {
   id: number;
   title: string;
@@ -78,5 +79,52 @@ export async function getMovie(id: string) {
   return tmdbFetch<MovieDetail>({
     path: `/movie/${id}`,
     query: { language: 'ja-JP' },
+  });
+}
+
+// リコメンドAPI
+export type TmdbGenre = { id: number; name: string };
+
+export async function getMovieGenres() {
+  return tmdbFetch<{ genres: TmdbGenre[] }>({
+    path: "/genre/movie/list",
+    query: { language: "en-US" }, // IDが目的なので英語でOK
+  });
+}
+
+export type DiscoverMovie = {
+  id: number;
+  title: string;
+  overview?: string;
+  release_date?: string;
+  vote_average?: number;
+  vote_count?: number;
+  popularity?: number;
+  genre_ids?: number[];
+  poster_path?: string | null;
+};
+
+export async function discoverMovies(opts: {
+  withGenres?: number[];
+  withoutGenres?: number[];
+  page?: number;
+  sortBy?: string; // 例: "popularity.desc"
+  voteCountGte?: number;
+  includeAdult?: boolean;
+}) {
+  const with_genres = opts.withGenres?.join(",");
+  const without_genres = opts.withoutGenres?.join(",");
+
+  return tmdbFetch<{ results: DiscoverMovie[] }>({
+    path: "/discover/movie",
+    query: {
+      language: "ja-JP",
+      include_adult: opts.includeAdult ?? false,
+      page: opts.page ?? 1,
+      sort_by: opts.sortBy ?? "popularity.desc",
+      with_genres,
+      without_genres,
+      "vote_count.gte": opts.voteCountGte ?? 500, // ハズレ減らす（好みで調整）
+    },
   });
 }
